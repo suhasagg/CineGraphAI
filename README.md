@@ -236,3 +236,83 @@ Independent proposed adaptations, not internal Amazon architectures or live depl
 **Expected outputs, failure handling and validation:** No official recommendation benchmark claimed.
 
 References: [AWS architecture center](https://aws.amazon.com/architecture/) · [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html).
+
+## Netflix engineering — repository-specific visual gallery
+
+**Netflix-style graph-grounded title discovery.** Existing Neo4j Movie/Person/Genre/Franchise schema, native LangGraph, lexical retrieval and deterministic rendering. Extend the authorized catalog rather than assume Netflix catalog or member access.
+
+These are independent proposed adaptations informed by public engineering writing, not internal Netflix architectures, private data access, deployed integrations or measured results. All examples use fictional or appropriately licensed data.
+
+### 01. Entertainment graph expansion
+
+![CineGraphAI: Entertainment graph expansion](docs/graphics/netflix/01-entertainment-graph-expansion.svg)
+
+**Concept and step-by-step architecture:** Resolve an exact title or person, traverse typed relationships within a bounded depth, deduplicate candidates and produce a factual explanation using retrieved IDs. Unlike unconstrained generation, the catalog controls which titles and relationships can be asserted.
+
+**Diagram reading guide:** Title anchor → Cast and crew; Title anchor → Genre and franchise; Cast and crew → Two-hop candidates; Genre and franchise → Two-hop candidates; Two-hop candidates → Evidence renderer. Arrows show proposed processing dependencies; the workflow explains conditions and joins.
+
+**How to adapt the current repository:** Reuse app ingestion, Neo4j schema and existing lexical graph retrieval. Add episode, season, language and maturity metadata only from licensed sources; preserve existing deterministic rendering and evidence-ID restriction.
+
+**Expected outputs, failure handling and validation:** Test ambiguous titles, remakes, cycles and missing links. Unknown facts remain unknown; no Netflix catalog availability inferred.
+
+### 02. Personalized row candidate selection
+
+![CineGraphAI: Personalized row candidate selection](docs/graphics/netflix/02-personalized-row-candidate-selection.svg)
+
+**Concept and step-by-step architecture:** Combine user-selected preferences with graph paths and exploration candidates. Filter by verified availability and maturity when provided, then select a diversified row with explicit score weights.
+
+**Diagram reading guide:** Explicit taste profile → Graph candidates; Explicit taste profile → Novelty candidates; Graph candidates → Constraint filter; Novelty candidates → Constraint filter; Constraint filter → Diverse row. Arrows show proposed processing dependencies; the workflow explains conditions and joins.
+
+**How to adapt the current repository:** Add a session preference schema and deterministic reranker after current candidate retrieval; store preference only with user authorization. A future homepage layout service is separate from the existing browser UI.
+
+**Expected outputs, failure handling and validation:** Test cold start, duplicate titles, over-concentration and unavailable metadata. No use of private member viewing history.
+
+### 03. Query-aware artwork selection
+
+![CineGraphAI: Query-aware artwork selection](docs/graphics/netflix/03-query-aware-artwork-selection.svg)
+
+**Concept and step-by-step architecture:** Only after title retrieval, choose an eligible artwork variant using query intent and content features. Never let artwork score alter factual title identity; show original fallback when no asset is eligible.
+
+**Diagram reading guide:** Search intent → Contextual ranker; Retrieved title IDs → Licensed artwork variants; Licensed artwork variants → Contextual ranker; Contextual ranker → Reviewed display. Arrows show proposed processing dependencies; the workflow explains conditions and joins.
+
+**How to adapt the current repository:** Add asset manifest and rights field linked to existing Movie IDs; introduce optional multimodal embedding scorer as a separate component, with deterministic eligibility and ranking baseline.
+
+**Expected outputs, failure handling and validation:** Test incorrect title-to-art mapping, expired rights and missing variants. No Netflix artwork model access or performance claims.
+
+### 04. Catalog availability contract
+
+![CineGraphAI: Catalog availability contract](docs/graphics/netflix/04-catalog-availability-contract.svg)
+
+**Concept and step-by-step architecture:** Join canonical title identity to independently licensed territory offer metadata using explicit IDs, check validity dates and distinguish recommendations from actual streaming availability.
+
+**Diagram reading guide:** Catalog entity → Time-window validation; Territory offer feed → Time-window validation; Time-window validation → Availability evidence; Availability evidence → Answer. Arrows show proposed processing dependencies; the workflow explains conditions and joins.
+
+**How to adapt the current repository:** Extend ingest with separate offer entities rather than overwrite TMDB facts. Add current-region and timestamp query parameters and citation source type.
+
+**Expected outputs, failure handling and validation:** Missing current offer returns unknown; test regional mismatch and expired license window.
+
+### 05. Graph retrieval and ranking evaluation
+
+![CineGraphAI: Graph retrieval and ranking evaluation](docs/graphics/netflix/05-graph-retrieval-and-ranking-evaluation.svg)
+
+**Concept and step-by-step architecture:** Evaluate candidate recall separately from ranking and final factuality. Use title-disjoint or query-disjoint fixtures where appropriate to avoid leakage.
+
+**Diagram reading guide:** Labeled discovery query → Anchor precision; Labeled discovery query → Path recall; Labeled discovery query → Ranking and diversity; Anchor precision → Factuality gate; Path recall → Factuality gate; Ranking and diversity → Factuality gate. Arrows show proposed processing dependencies; the workflow explains conditions and joins.
+
+**How to adapt the current repository:** Extend existing tests with synthetic franchise/cast queries, expected evidence paths, and nDCG and diversity metrics; compare optional LLM ranking with deterministic baseline.
+
+**Expected outputs, failure handling and validation:** Report only executed evaluations; no claim of Netflix recommender parity.
+
+### 06. Homepage experiment proposal
+
+![CineGraphAI: Homepage experiment proposal](docs/graphics/netflix/06-homepage-experiment-proposal.svg)
+
+**Concept and step-by-step architecture:** Compare policies on the same authorized catalog and labeled queries, assess diversity, relevance and latency before proposing a controlled experiment with predeclared guardrails.
+
+**Diagram reading guide:** Baseline row policy → Offline replay; Candidate row policy → Offline replay; Offline replay → Experiment guardrails; Experiment guardrails → Human decision. Arrows show proposed processing dependencies; the workflow explains conditions and joins.
+
+**How to adapt the current repository:** Add offline row policy evaluator around current retrieval results; future online assignment and exposure instrumentation require separate implementation.
+
+**Expected outputs, failure handling and validation:** Offline gain does not establish engagement lift; no live experiment or Netflix traffic assumed.
+
+Public inspiration: [Netflix Technology Blog](https://netflixtechblog.com/supporting-diverse-ml-systems-at-netflix-2d2e6b6d205d). The reference describes Netflix's published work; the diagrams above are original application proposals for this repository.
