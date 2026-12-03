@@ -18,47 +18,11 @@ For a larger catalog, set `TMDB_TOKEN` (TMDB API read access token) in `.env`, r
 
 ### Agentic GraphRAG pipeline
 
-```mermaid
-flowchart TD
-    UI["Entertainment Discovery UI<br/>Natural-language query"] --> API["FastAPI gateway<br/>Request validation"]
-    API --> PLAN["Query Planning Agent<br/>Normalize and tokenize"]
-    PLAN --> RET["Entity Retrieval Agent<br/>Neo4j full-text search"]
-    RET --> EXP["Graph Expansion Agent<br/>Bounded relationship traversal"]
-    EXP --> RANK["Recommendation Ranking Agent<br/>Graph and lexical relevance"]
-    RANK --> SYN["Grounded Synthesis Agent<br/>Validate evidence IDs and render"]
-    SYN --> OUT["Explainable movie recommendations"]
-    RET -.-> DB[(Neo4j knowledge graph)]
-    EXP -.-> DB
-    TMDB[TMDB catalog] --> ING[Data ingestion] --> DB
-    SYN -.-> LLM["Optional OpenAI evidence selection"]
-    classDef entry fill:#166534,color:#fff,stroke:#14532d
-    classDef agent fill:#334155,color:#fff,stroke:#475569
-    classDef graph fill:#1d4ed8,color:#fff,stroke:#1e40af
-    class UI,OUT entry
-    class API,PLAN,RANK,SYN,LLM,TMDB,ING agent
-    class RET,EXP,DB graph
-```
+![Agentic GraphRAG pipeline](docs/images/graphrag-pipeline.svg)
 
 ### Entertainment knowledge graph
 
-```mermaid
-flowchart TB
-    M["The Matrix (1999)"] -->|ACTED_IN| A["Keanu Reeves<br/>Person / Actor"]
-    M -->|DIRECTED_BY| D["Lana Wachowski<br/>Person / Director"]
-    M -->|HAS_GENRE| G["Science Fiction<br/>Genre"]
-    M -->|PART_OF| F["Matrix Franchise"]
-    J["John Wick (2014)"] -->|ACTED_IN| A
-    classDef movie fill:#334155,color:#fff,stroke:#475569
-    classDef actor fill:#2563eb,color:#fff,stroke:#1d4ed8
-    classDef director fill:#9333ea,color:#fff,stroke:#7e22ce
-    classDef genre fill:#d97706,color:#fff,stroke:#b45309
-    classDef franchise fill:#db2777,color:#fff,stroke:#be185d
-    class M,J movie
-    class A actor
-    class D director
-    class G genre
-    class F franchise
-```
+![Entertainment knowledge graph](docs/images/entertainment-knowledge-graph.svg)
 
 *Illustrative relationships: the shared actor provides a two-hop connection between The Matrix and John Wick. The example depicts the implemented graph schema, not a guarantee of catalog coverage.*
 
