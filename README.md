@@ -52,3 +52,107 @@ In a Python 3.12 virtual environment run `pip install -r requirements.txt` then 
 
 ## Deployment checklist
 This repository is a reference implementation, not a certified production deployment. Before public exposure, add authentication, per-user rate limits, TLS, request concurrency controls, secret management, backups, monitoring, integration and load tests, catalog quality evaluation, explicit role/genre filters and data licensing review. Pin dependency hashes and container digests for releases. The local API binds to loopback; Neo4j is not published. Never expose secrets in commits. The sample dataset is intentionally small and not a comprehensive catalog.
+
+## Meta / Facebook engineering — repository-specific visual gallery
+
+**Meta social entertainment discovery and rights-aware sharing concepts.** Reuse Neo4j Movie/Person/Genre/Franchise graph, lexical retrieval, two-hop traversal, native LangGraph and deterministic factual rendering. Add user-selected sharing and optional approved business-media metadata, not access to private Facebook preferences.
+
+Independent proposed adaptations; no live Meta integration, official affiliation, internal architecture or measured outcomes claimed. Validate API version, app review, permissions and platform terms before implementing.
+
+### 01. Social entertainment discovery graph
+
+![CineGraphAI: Social entertainment discovery graph](docs/graphics/meta-facebook/01-social-entertainment-discovery-graph.svg)
+
+**Concept and step-by-step workflow:** Resolve title/person/genre anchors, expand bounded catalog relationships and rank candidates with direct evidence. Social sharing is downstream, not a new private data source.
+
+**Diagram reading guide:** Movie → Actor; Movie → Director; Movie → Genre; Movie → Franchise; Actor → Related title. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse existing Neo4j typed catalog and lexical graph retrieval; introduce explicit shareable recommendation record with movie ID and source facts.
+
+**Expected outputs, failure handling and validation:** Do not claim strict Boolean filtering absent implementation; unsupported title facts are omitted.
+
+### 02. Two-hop movie reasoning
+
+![CineGraphAI: Two-hop movie reasoning](docs/graphics/meta-facebook/02-two-hop-movie-reasoning.svg)
+
+**Concept and step-by-step workflow:** Resolve anchor from authorized catalog, traverse actor/director/genre connections within two hops, collect evidence IDs and render factual answer.
+
+**Diagram reading guide:** Movie query → Lexical entity anchor → First relationship hop → Related title hop → Deterministic result. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse native LangGraph and existing retrieval/ranking; add optional explanation of sharing context without exposing personal preferences.
+
+**Expected outputs, failure handling and validation:** Test ambiguous title and missing relation; optional model may rank evidence but not invent facts.
+
+### 03. Watchlist sharing boundary
+
+![CineGraphAI: Watchlist sharing boundary](docs/graphics/meta-facebook/03-watchlist-sharing-boundary.svg)
+
+**Concept and step-by-step workflow:** Build a shareable list from cited catalog records; user explicitly selects what and where to share, preview card before manual handoff.
+
+**Diagram reading guide:** Selected movie list → Verify title facts; Selected movie list → Choose user-approved recipients; Verify title facts → Prepare share card; Choose user-approved recipients → Prepare share card. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Add proposed share/export UI after deterministic rendering, not an automatic Facebook friend-graph integration.
+
+**Expected outputs, failure handling and validation:** No private friend lookup, automatic posting or unapproved media rights.
+
+### 04. Entertainment catalog and owned media
+
+![CineGraphAI: Entertainment catalog and owned media](docs/graphics/meta-facebook/04-entertainment-catalog-and-owned-media.svg)
+
+**Concept and step-by-step workflow:** Separate factual movie catalog from any permitted owned-media metadata; attach rights evidence before generating a link/card.
+
+**Diagram reading guide:** Catalog movie → Authorized trailer reference; Authorized trailer reference → Share card; Creator media metadata → Share card; Rights evidence → Share card. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse TMDB ingestion contract and attribution; add optional read-only approved professional account metadata adapter.
+
+**Expected outputs, failure handling and validation:** No copyrighted trailer download or arbitrary third-party media reuse; missing license blocks export.
+
+### 05. Recommendation evidence display
+
+![CineGraphAI: Recommendation evidence display](docs/graphics/meta-facebook/05-recommendation-evidence-display.svg)
+
+**Concept and step-by-step workflow:** Show why a title is related through actual graph facts; distinguish direct match, related title and unknown role/filter constraint.
+
+**Diagram reading guide:** Independent dimensions: Lexical relevance; Relationship path; Catalog source; Unknown constraint; Rights metadata; User selection. No measured values are implied.
+
+**How to adapt the current repository:** Reuse deterministic rendering and evidence ranking; extend UI with explicit source/relationship explanation and share preview.
+
+**Expected outputs, failure handling and validation:** No inferred user interest from private social data or guaranteed recommendation quality.
+
+### 06. Shared discovery session concept
+
+![CineGraphAI: Shared discovery session concept](docs/graphics/meta-facebook/06-shared-discovery-session-concept.svg)
+
+**Concept and step-by-step workflow:** Create optional collaboration session with explicit invitations and per-user choices; merge list only within session scope.
+
+**Diagram reading guide:** User starts session → Selects titles → Invites by explicit link → Participants choose → Reviewed watchlist. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Add new session/permission store and API separate from current single-user discovery. Manual link sharing by user, no messaging API assumed.
+
+**Expected outputs, failure handling and validation:** Test invite expiry, removal and private session isolation.
+
+### 07. Meta media adapter boundary
+
+![CineGraphAI: Meta media adapter boundary](docs/graphics/meta-facebook/07-meta-media-adapter-boundary.svg)
+
+**Concept and step-by-step workflow:** If business/creator has approved API access, read only allowed media metadata, normalize source and attach to relevant catalog record with explicit mapping.
+
+**Diagram reading guide:** Approved professional account → Permitted media metadata → Normalize link and title → Validate rights → Optional context. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Add separate optional Graph API adapter; retain TMDB as movie facts source and do not scrape public or private profiles.
+
+**Expected outputs, failure handling and validation:** Reject unsupported account or missing rights; no official Meta catalog access.
+
+### 08. Discovery and share validation
+
+![CineGraphAI: Discovery and share validation](docs/graphics/meta-facebook/08-discovery-and-share-validation.svg)
+
+**Concept and step-by-step workflow:** Use fictional catalog and mock permitted media metadata to evaluate retrieval and share approval. Test relationship constraints separately from recommendation ranking.
+
+**Diagram reading guide:** Independent dimensions: Anchor precision; Two-hop path recall; Fact grounding; Rights refusal; Session isolation; Share confirmation. No measured values are implied.
+
+**How to adapt the current repository:** Extend current tests and add optional session/export fixtures only when implemented.
+
+**Expected outputs, failure handling and validation:** No measured Facebook recommendations benchmark or live integration claimed.
+
+Official references: [Meta Marketing API](https://developers.facebook.com/docs/marketing-api/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [Meta developer documentation](https://developers.facebook.com/docs/).
