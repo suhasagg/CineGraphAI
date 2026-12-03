@@ -156,3 +156,83 @@ Independent proposed adaptations; no live Meta integration, official affiliation
 **Expected outputs, failure handling and validation:** No measured Facebook recommendations benchmark or live integration claimed.
 
 Official references: [Meta Marketing API](https://developers.facebook.com/docs/marketing-api/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [Meta developer documentation](https://developers.facebook.com/docs/).
+
+## Amazon / AWS engineering — repository-specific visual gallery
+
+**Prime Video-inspired graph-grounded entertainment discovery.** Reuse Neo4j movie/person/genre/franchise graph, native LangGraph, lexical retrieval and deterministic factual rendering; no internal Prime Video catalog or viewing data.
+
+Independent proposed adaptations, not internal Amazon architectures or live deployment claims.
+
+### 01. Title relationship discovery
+
+![CineGraphAI: Title relationship discovery](docs/graphics/amazon-aws/01-title-relationship-discovery.svg)
+
+**Concept and step-by-step workflow:** Resolve exact title, traverse bounded graph paths and rank titles with evidence. Related title is not necessarily available to stream.
+
+**Diagram reading guide:** Movie anchor → Actor relationship → Director relationship → Related title → Cited result. Logical stages; branching and conditions follow the explanation.
+
+**How to adapt the current repository:** Reuse Neo4j retrieval; optional Neptune adapter must preserve typed relationships and traversal semantics.
+
+**Expected outputs, failure handling and validation:** Test ambiguous title and missing links.
+
+### 02. Catalog availability separation
+
+![CineGraphAI: Catalog availability separation](docs/graphics/amazon-aws/02-catalog-availability-separation.svg)
+
+**Concept and step-by-step workflow:** Keep factual movie identity separate from time-sensitive streaming offers; return availability only if approved source provides it.
+
+**Diagram reading guide:** Catalog movie → Licensed availability feed → Region and time → Offer evidence → Availability response. Logical stages; branching and conditions follow the explanation.
+
+**How to adapt the current repository:** Add separate licensed availability adapter, not scraping Prime Video or claiming access to internal catalogs.
+
+**Expected outputs, failure handling and validation:** Unknown availability remains unknown.
+
+### 03. Franchise navigation
+
+![CineGraphAI: Franchise navigation](docs/graphics/amazon-aws/03-franchise-navigation.svg)
+
+**Concept and step-by-step workflow:** Traverse franchise membership and order by verified release metadata, flag ambiguous editions.
+
+**Diagram reading guide:** Franchise anchor → Canonical titles → Release metadata → Ordered list → Source evidence. Logical stages; branching and conditions follow the explanation.
+
+**How to adapt the current repository:** Reuse typed graph and deterministic rendering; add explicit release ordering and region-specific editions if supported.
+
+**Expected outputs, failure handling and validation:** Test duplicate titles and missing dates.
+
+### 04. Personalization consent boundary
+
+![CineGraphAI: Personalization consent boundary](docs/graphics/amazon-aws/04-personalization-consent-boundary.svg)
+
+**Concept and step-by-step workflow:** Use explicitly provided genre/title preferences, never infer private watch history; keep factual evidence separate from ranking.
+
+**Diagram reading guide:** User-selected preferences → Scoped session → Graph retrieval → Evidence ranking → Recommendation. Logical stages; branching and conditions follow the explanation.
+
+**How to adapt the current repository:** Add optional session preference store and Bedrock model ranking constrained to retrieved evidence IDs.
+
+**Expected outputs, failure handling and validation:** Test deleted preference and unsupported title claim.
+
+### 05. Neptune migration comparison
+
+![CineGraphAI: Neptune migration comparison](docs/graphics/amazon-aws/05-neptune-migration-comparison.svg)
+
+**Concept and step-by-step workflow:** Export authorized catalog facts, load test graph, compare bounded path and ranking behavior before choosing backend.
+
+**Diagram reading guide:** Neo4j baseline → Typed export → Neptune test graph → Path parity → Migration decision. Logical stages; branching and conditions follow the explanation.
+
+**How to adapt the current repository:** Keep existing Neo4j baseline and implement Neptune query adapter separately; verify query dialect and IDs.
+
+**Expected outputs, failure handling and validation:** Reject path mismatch; no assumed drop-in migration.
+
+### 06. Discovery evaluation
+
+![CineGraphAI: Discovery evaluation](docs/graphics/amazon-aws/06-discovery-evaluation.svg)
+
+**Concept and step-by-step workflow:** Evaluate title/person resolution, related-title recall and citations using synthetic or licensed catalog.
+
+**Diagram reading guide:** Labeled queries → Anchor precision → Path recall → Fact verification → Release report. Logical stages; branching and conditions follow the explanation.
+
+**How to adapt the current repository:** Extend current test fixtures and optional Bedrock ranking tests; no Prime Video private data.
+
+**Expected outputs, failure handling and validation:** No official recommendation benchmark claimed.
+
+References: [AWS architecture center](https://aws.amazon.com/architecture/) · [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html).
